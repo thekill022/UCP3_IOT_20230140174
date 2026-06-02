@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chart JS Untuk sensor IoT</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #1f2937;
+        background: #f4f7fb;
+      }
+
+      main {
+        width: min(980px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0;
+      }
+
+      .header {
+        margin-bottom: 18px;
+      }
+
+      .header h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+      }
+
+      .header p {
+        margin: 0;
+        color: #64748b;
+      }
+
+      .chart-panel {
+        padding: 22px;
+        border: 1px solid #dbe3ef;
+        border-radius: 8px;
+        background: #ffffff;
+        box-shadow: 0 12px 28px rgba(31, 41, 55, 0.08);
+      }
+
+      .chart-wrap {
+        position: relative;
+        height: 430px;
+      }
+
+      .status {
+        margin: 14px 14px;
+        color: #64748b;
+        font-size: 20px;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="header">
+        <h1>Visualisasi Sensor IoT</h1>
+        <p>Grafik garis data sensor dari endpoint JSON.</p>
+      </section>
+
+      <section class="chart-panel">
+        <p class="status" id="status">Memuat data sensor...</p>
+        <div class="chart-wrap">
+          <canvas id="myChart"></canvas>
+        </div>
+        <p class="status" id="status2">Memuat data sensor...</p>
+        <div class="chart-wrap">
+          <canvas id="myChart2"></canvas>
+        </div>
+        <p class="status" id="status3">Memuat data sensor...</p>
+        <div class="chart-wrap">
+          <canvas id="myChart3"></canvas>
+        </div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      fetch("http://ai.suryaformosa.com/datasensortwoloc.json")
+        .then((response) => {
+          return response.json();
+        })
+        .then((data) => {
+          console.log(data);
+
+          let sensor = data.datasensorreport[0].sensordata;
+          let labelTanggal1 = [];
+          let dataSuhu1 = [];
+          let dataKelembapan1 = [];
+          let dataTekanan1 = [];
+          let labelTanggal2 = [];
+          let dataSuhu2 = [];
+          let dataKelembapan2 = [];
+          let dataTekanan2 = [];
+
+          console.log(sensor);
+
+          sensor.map((item) => {
+            if (item.sensor_id === "1") {
+              labelTanggal1.push(item.timestamp);
+              dataSuhu1.push(item.temperature);
+              dataKelembapan1.push(item.humidity);
+              dataTekanan1.push(item.pressure);
+            } else if (item.sensor_id === "2") {
+              labelTanggal2.push(item.timestamp);
+              dataSuhu2.push(item.temperature);
+              dataKelembapan2.push(item.humidity);
+              dataTekanan2.push(item.pressure);
+            }
+          });
+
+          document.getElementById("status").innerHTML =
+            "Menampilkan Data Temperature untuk sensor 1 dan 2";
+          document.getElementById("status2").innerHTML =
+            "Menampilkan Data Kelembapan untuk sensor 1 dan 2";
+          document.getElementById("status3").innerHTML =
+            "Menampilkan Data Tekanan untuk sensor 1 dan 2";
+
+          new Chart(document.getElementById("myChart"), {
+            type: "line",
+            data: {
+              labels: labelTanggal1,
+              datasets: [
+                {
+                  label: "Temperature Sensor 1",
+                  data: dataSuhu1,
+                  borderColor: "blue",
+                  backgroundColor: "lightblue",
+                  fill: false,
+                },
+                {
+                  label: "Temperature Sensor 2",
+                  data: dataSuhu2,
+                  borderColor: "green",
+                  backgroundColor: "lightgreen",
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+
+          new Chart(document.getElementById("myChart2"), {
+            type: "line",
+            data: {
+              labels: labelTanggal2,
+              datasets: [
+                {
+                  label: "Kelembapan Sensor 1",
+                  data: dataKelembapan1,
+                  borderColor: "blue",
+                  backgroundColor: "lightblue",
+                  fill: false,
+                },
+                {
+                  label: "Kelembapan Sensor 2",
+                  data: dataKelembapan2,
+                  borderColor: "green",
+                  backgroundColor: "lightgreen",
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+          new Chart(document.getElementById("myChart3"), {
+            type: "line",
+            data: {
+              labels: labelTanggal2,
+              datasets: [
+                {
+                  label: "Tekanan Sensor 1",
+                  data: dataTekanan1,
+                  borderColor: "blue",
+                  backgroundColor: "lightblue",
+                  fill: false,
+                },
+                {
+                  label: "Tekanan Sensor 2",
+                  data: dataTekanan2,
+                  borderColor: "green",
+                  backgroundColor: "lightgreen",
+                  fill: false,
+                },
+              ],
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                },
+              },
+            },
+          });
+        })
+        .catch((error) => {
+          console.log(error);
+          document.getElementById("status").innerHTML = "Gagal mengambil data";
+        });
+    </script>
+  </body>
+</html>
